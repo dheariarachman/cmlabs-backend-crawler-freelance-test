@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Crawler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Web Crawler</h1>
+
+        <div class="crawl-form">
+
+            <div style="margin-bottom: 1rem;">
+                <button onclick="setUrl('https://cmlabs.co')">https://cmlabs.co</button>
+                <button onclick="setUrl('https://sequence.day')">https://sequence.day</button>
+            </div>
+
+            <div style="position: relative; margin-bottom: 15px;">
+                <input type="url" id="urlInput" placeholder="Enter URL to crawl (e.g., https://example.com)" required
+                    style="margin-bottom: 0; padding-right: 42px;">
+                <button id="clearBtn" onclick="clearInput()" aria-label="Clear" style="position: absolute; right: 1px; top: 1px; bottom: 1px; width: 38px;
+               padding: 0; background: none; border: none; border-radius: 0 6px 6px 0;
+               font-size: 16px; color: #aaa; display: none;">✕</button>
+            </div>
+
+
+
+            <div class="options">
+                <label><input type="checkbox" id="optLinks" checked> Links</label>
+                <label><input type="checkbox" id="optMeta"> Meta Tags</label>
+                <label><input type="checkbox" id="optSEO"> SEO Data</label>
+                <label><input type="checkbox" id="optText"> Text Content</label>
+                <label><input type="checkbox" id="optImages"> Images</label>
+            </div>
+
+            <div class="options" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e9ecef;">
+                <span style="font-weight: bold; margin-right: 10px;">Mode:</span>
+                <label><input type="radio" name="mode" value="auto" checked> Auto-detect</label>
+                <label><input type="radio" name="mode" value="static"> Static (SSR)</label>
+                <label><input type="radio" name="mode" value="dynamic"> Dynamic (SPA/PWA)</label>
+            </div>
+
+            <div style="margin-top: 10px;">
+                <label for="timeout" style="font-weight: bold; margin-right: 10px;">Timeout:</label>
+                <select id="timeout">
+                    <option value="30000">30 detik</option>
+                    <option value="45000" selected>45 detik</option>
+                    <option value="60000">60 detik</option>
+                </select>
+            </div>
+
+            <button id="crawlBtn">Crawl</button>
+        </div>
+
+        <div id="loading" class="hidden">Crawling...</div>
+
+        <div id="result" class="hidden">
+            <h2>Results</h2>
+            <div class="result-actions">
+                <button id="downloadBtn">Download HTML Report</button>
+            </div>
+            <div id="resultContent"></div>
+        </div>
+
+        <div class="history-section">
+            <h2>History</h2>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
