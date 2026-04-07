@@ -58,6 +58,7 @@
 - **Browser Automation:** Puppeteer
 - **HTML Parsing:** Cheerio
 - **HTTP Client:** Axios
+- **Configuration:** dotenv
 - **Frontend:** HTML, CSS, Vanilla JavaScript
 
 ### 3.2 Struktur Folder
@@ -65,10 +66,13 @@
 /crawler-app
 ├── server.js           # Express server & crawler logic
 ├── package.json        # Dependencies
+├── .env                # Konfigurasi environment
+├── .env.example        # Template konfigurasi
 ├── README.md           # Dokumen ini
 ├── public/
 │   ├── index.html      # Halaman utama
 │   ├── style.css       # Styling CSS
+│   ├── config.js       # Konfigurasi frontend
 │   └── app.js          # Frontend logic
 └── reports/            # File laporan HTML (generated)
 ```
@@ -157,6 +161,35 @@ http://localhost:3000
 
 ---
 
-## 6. Catatan
+## 6. Konfigurasi (.env)
+
+Aplikasi ini menggunakan file `.env` untuk konfigurasi. Salin `.env.example` ke `.env` dan sesuaikan nilainya.
+
+### Variabel yang Tersedia
+
+| Variabel | Default | Deskripsi |
+|----------|---------|-----------|
+| PORT | 3000 | Port server |
+| HOST | localhost | Host server |
+| CRAWLER_TIMEOUT | 30000 | Timeout untuk static crawl (ms) |
+| CRAWLER_DYNAMIC_TIMEOUT | 45000 | Timeout untuk dynamic/Puppeteer crawl (ms) |
+| CRAWLER_DETECT_TIMEOUT | 15000 | Timeout untuk auto-detect page type (ms) |
+| USER_AGENT | Mozilla/5.0... | User-Agent string untuk request |
+| PUPPETEER_HEADLESS | new | Puppeteer headless mode |
+| PUPPETEER_ARGS | --no-sandbox,... | Puppeteer arguments (comma-separated) |
+| MAX_HISTORY | 50 | Maksimal riwayat di localStorage |
+| REPORTS_DIR | reports | Direktori laporan HTML |
+
+```bash
+# Copy .env.example ke .env
+cp .env.example .env
+
+# Edit konfigurasi sesuai kebutuhan
+nano .env
+```
+
+---
+
+## 7. Catatan
 
 Proyek ini dibuat untuk memenuhi tugas CMLabs Pre Assessment test untuk posisi Backend.

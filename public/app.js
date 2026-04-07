@@ -14,7 +14,9 @@ function getOptions() {
         meta: document.getElementById('optMeta').checked,
         seo: document.getElementById('optSEO').checked,
         text: document.getElementById('optText').checked,
-        images: document.getElementById('optImages').checked
+        images: document.getElementById('optImages').checked,
+        spa: document.getElementById('optSPA')?.checked || false,
+        pwa: document.getElementById('optPWA')?.checked || false
     };
 }
 
@@ -23,7 +25,7 @@ function getMode() {
 }
 
 function getTimeout() {
-    return parseInt(document.getElementById('timeout').value) || 30000;
+    return parseInt(document.getElementById('timeout').value) || CONFIG.DEFAULT_TIMEOUT || 30000;
 }
 
 function getHistory() {
@@ -33,7 +35,7 @@ function getHistory() {
 function saveHistory(record) {
     const history = getHistory();
     history.unshift(record);
-    localStorage.setItem('crawlHistory', JSON.stringify(history.slice(0, 50)));
+    localStorage.setItem('crawlHistory', JSON.stringify(history.slice(0, CONFIG.MAX_HISTORY)));
 }
 
 function escapeHtml(text) {

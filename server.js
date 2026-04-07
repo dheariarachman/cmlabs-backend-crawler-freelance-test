@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const axios = require('axios');
 const cheerio = require('cheerio');
@@ -6,9 +8,17 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || 'localhost';
 
-const REPORTS_DIR = path.join(__dirname, 'reports');
+const CRAWLER_TIMEOUT = parseInt(process.env.CRAWLER_TIMEOUT) || 30000;
+const CRAWLER_DYNAMIC_TIMEOUT = parseInt(process.env.CRAWLER_DYNAMIC_TIMEOUT) || 45000;
+const CRAWLER_DETECT_TIMEOUT = parseInt(process.env.CRAWLER_DETECT_TIMEOUT) || 15000;
+const USER_AGENT = process.env.USER_AGENT || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+const PUPPETEER_HEADLESS = process.env.PUPPETEER_HEADLESS || 'new';
+const PUPPETEER_ARGS = (process.env.PUPPETEER_ARGS || '--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage').split(',');
+const MAX_HISTORY = parseInt(process.env.MAX_HISTORY) || 50;
+const REPORTS_DIR = path.join(__dirname, process.env.REPORTS_DIR || 'reports');
 if (!fs.existsSync(REPORTS_DIR)) {
     fs.mkdirSync(REPORTS_DIR, { recursive: true });
 }
@@ -75,14 +85,14 @@ function extractImages($) {
     return images;
 }
 
-async function crawlDynamicPage(url, timeout = 45000) {
+async function crawlDynamicPage(url, timeout = CRAWLER_DYNAMIC_TIMEOUT) {
     const browser = await puppeteer.launch({
-        headless: 'new',
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+        headless: PUPPETEER_HEADLESS,
+        args: PUPPETEER_ARGS
     });
     try {
         const page = await browser.newPage();
-        await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+        await page.setUserAgent(USER_AGENT);
         await page.goto(url, { waitUntil: 'networkidle0', timeout });
         const html = await page.content();
         return { html, success: true };
@@ -96,8 +106,8 @@ async function crawlDynamicPage(url, timeout = 45000) {
 async function detectPageType(url) {
     try {
         const response = await axios.get(url, {
-            timeout: 15000,
-            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            timeout: CRAWLER_DETECT_TIMEOUT,
+            headers: { 'User-Agent': USER_AGENT }
         });
         const $ = cheerio.load(response.data);
         const bodyText = $('body').text().trim();
@@ -247,7 +257,7 @@ app.post('/api/crawl', async (req, res) => {
             return res.status(400).json({ error: 'URL is required' });
         }
 
-        const actualTimeout = Math.min(Math.max(timeout || 30000, 15000), 60000);
+        const actualTimeout = Math.min(Math.max(timeout || CRAWLER_TIMEOUT, 15000), 60000);
         
         let pageMode = mode || 'auto';
         if (pageMode === 'auto') {
@@ -265,8 +275,8 @@ app.post('/api/crawl', async (req, res) => {
             html = result.html;
         } else {
             const response = await axios.get(url, {
-                timeout: 30000,
-                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+                timeout: CRAWLER_TIMEOUT,
+                headers: { 'User-Agent': USER_AGENT }
             });
             html = response.data;
         }
@@ -311,6 +321,6 @@ app.get('/api/reports/:filename', (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Crawler running at http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+    console.log(`Crawler running at http://${HOST}:${PORT}`);
 });
